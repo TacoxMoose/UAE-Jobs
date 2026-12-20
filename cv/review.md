@@ -13,7 +13,7 @@ Notes on the current CV (Enhancv, 2 pages, Dec 2026). Fix the quick ones first.
 ## Bigger changes
 
 6. **Headline.** "Project Assistant" undersells him. Use what he is aiming for, for example "Program Coordinator | Stakeholder Engagement & Communications" (track A) or "Sustainability & Program Coordinator" (track B).
-7. **Job title order.** The newest role (Project Assistant, Jun-Oct 2026) comes after Program Manager (Nov 2025-May 2026), so it reads like a step down. If it was a move to a different program, say so: for example group all three under one "Pink Tank, Oct 2024 - Oct 2026" heading, with each title and program under it. Be ready to explain it in interviews.
+7. **Job title order.** The newest role (Project Assistant, Jun-Oct 2026) comes after Program Manager (Nov 2025-May 2026), so it reads like a step down. The titles were set per project, so make that visible: group all three under one "Pink Tank, Oct 2024 - Oct 2026" heading, with each project and its role under it (for example "Global Talent Program, World Bank Group Explorers: Project Assistant"). In interviews: "my title changed with each client project".
 8. **Add numbers to the bullets.** The IFRC bullet ("17 MENA National Societies") is the model. For Pink Tank: how many participants, sessions, speakers, vendors, universities or partners, candidates referred, newsletters sent.
 9. **Check the "40% reduction in waste" claim.** It is a class project, so a recruiter may ask whether the reduction actually happened. If it was a recommendation, write "identified changes that could cut waste by up to 40%".
 10. **Two versions.** For track A, cut the thesis and class projects to one or two lines and give the space to Pink Tank. For track B, keep the research and IFRC sections and put environmental skills first.
@@ -24,6 +24,5 @@ Notes on the current CV (Enhancv, 2 pages, Dec 2026). Fix the quick ones first.
 
 - Which languages, and at what level?
 - ~~Visa~~ Done: UAE work visa, renewed every year, not tied to a CV job. Still useful: the next renewal date
-- Why did the title change from Program Manager to Project Assistant?
 - Numbers for the Pink Tank programs (see item 8)
 - Which track interests him more?
