@@ -2,19 +2,24 @@
 
 A workspace for helping my brother-in-law find a job in Abu Dhabi, UAE.
 
-## Candidate profile (to fill in)
+## Candidate profile
+
+From his CV (Dec 2026). Items marked _TBD_ are not on the CV yet.
 
 | Item | Details |
 |---|---|
-| Field / profession | _TBD_ |
-| Years of experience | _TBD_ |
-| Target roles | _TBD_ |
-| Education / certifications | _TBD_ |
-| Languages | _TBD_ (Arabic / English level) |
-| Currently living in | _TBD_ |
-| Visa status for UAE | _TBD_ (outside UAE / visit visa / job-seeker visa / resident) |
+| Name | Mohamad Arke (CV spelling; file name says "Mohammad", so check which matches his passport and LinkedIn) |
+| Field | Program / project coordination, stakeholder engagement, PR and content; academic background in environmental sciences |
+| Experience | About 2 years at Pink Tank, Dubai (remote), Oct 2024 to Oct 2026: Content Manager & PR Coordinator, then Program Manager, then Project Assistant. Plus a 6-month IFRC internship (Beirut, 2023-24) |
+| Key programs | Al Jadaara Leadership Development Program (client side included DGE), National Experts Program (NEP 4.0), Global Talent Program with the World Bank Group Explorers Program |
+| Education | MSc Environmental Sciences, American University of Beirut, 2024 (GPA 3.97). BSc Environmental Health, AUB, 2021 (GPA 3.86) |
+| Currently living in | Abu Dhabi, UAE (UAE phone number) |
+| Current status | Last role ended Oct 2026, so available now |
+| Languages | _TBD_ (not on the CV; add them) |
+| Visa status for UAE | _TBD_ |
 | Salary expectation (AED / month) | _TBD_ |
-| Earliest start date | _TBD_ |
+
+See [`targets.md`](targets.md) for the roles and employers to aim at, and [`cv/review.md`](cv/review.md) for changes to make to the CV.
 
 ## Plan
 
@@ -39,5 +44,6 @@ A workspace for helping my brother-in-law find a job in Abu Dhabi, UAE.
 | Path | Purpose |
 |---|---|
 | `README.md` | This overview and plan |
+| `targets.md` | Target roles and employers |
 | `tracker.csv` | One row per application |
-| `cv/` | CV and cover letter drafts |
+| `cv/` | CV review notes and drafts |
