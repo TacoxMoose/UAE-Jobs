@@ -17,7 +17,7 @@ From his CV (Dec 2026). Items marked _TBD_ are not on the CV yet.
 | Currently living in | Abu Dhabi, UAE (UAE phone number) |
 | Current status | Last role ended Oct 2026, so available now |
 | Languages | _TBD_ (not on the CV; add them) |
-| Visa status for UAE | _TBD_ |
+| Visa status for UAE | Has a UAE visa. Type and expiry date _TBD_ |
 | Salary expectation (AED / month) | _TBD_ |
 
 See [`targets.md`](targets.md) for the roles and employers to aim at, and [`cv/review.md`](cv/review.md) for changes to make to the CV.

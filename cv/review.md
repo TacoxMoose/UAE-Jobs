@@ -23,7 +23,7 @@ Notes on the current CV (Enhancv, 2 pages, Dec 2026). Fix the quick ones first.
 ## Questions for him
 
 - Which languages, and at what level?
-- What visa does he hold right now?
+- He has a UAE visa: which type (residence, family, visit, job-seeker, golden) and when does it expire?
 - Why did the title change from Program Manager to Project Assistant?
 - Numbers for the Pink Tank programs (see item 8)
 - Which track interests him more?
