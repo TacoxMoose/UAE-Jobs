@@ -8,7 +8,8 @@ From his CV (Dec 2026). Items marked _TBD_ are not on the CV yet.
 
 | Item | Details |
 |---|---|
-| Name | Mohamad Arke (CV spelling; file name says "Mohammad", so check which matches his passport and LinkedIn) |
+| Name | Mohamad Arke (one M in the middle, as on the CV) |
+| Nationality | Lebanese |
 | Field | Program / project coordination, stakeholder engagement, PR and content; academic background in environmental sciences |
 | Experience | About 2 years at Pink Tank, Dubai (remote), Oct 2024 to Oct 2026: Content Manager & PR Coordinator, then Program Manager, then Project Assistant. Plus a 6-month IFRC internship (Beirut, 2023-24) |
 | Key programs | Al Jadaara Leadership Development Program (client side included DGE), National Experts Program (NEP 4.0), Global Talent Program with the World Bank Group Explorers Program |

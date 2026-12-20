@@ -5,9 +5,9 @@ Notes on the current CV (Enhancv, 2 pages, Dec 2026). Fix the quick ones first.
 ## Quick fixes
 
 1. **Remove the "Powered by www.enhancv.com" footer** on both pages. It is the free-plan watermark.
-2. **Use one spelling of his name.** The CV says "Mohamad", the file name says "Mohammad". Use the one on his passport, and the same on LinkedIn.
+2. **Name spelling: "Mohamad" (one M) is correct.** Rename the PDF to match (`Mohamad_Arke_CV.pdf`), since recruiters see the file name too.
 3. **Add a Languages section** (for example Arabic: native, English: fluent). It is missing, and Arabic is a real plus for Abu Dhabi government roles.
-4. **Add a line under the contact details** with visa status and availability, for example "UAE resident visa | Available immediately". UAE recruiters look for this first.
+4. **Add a line under the contact details** with nationality, visa status and availability, for example "Lebanese | UAE resident visa | Available immediately". UAE recruiters look for this first.
 5. **Small typos:** "Lebanon' s" should be "Lebanon's", "Powerpoint" should be "PowerPoint", and "Stakeholder Liaison ," and "Website Management ," have stray spaces.
 
 ## Bigger changes
