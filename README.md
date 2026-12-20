@@ -47,5 +47,6 @@ See [`leads.md`](leads.md) for openings found so far, [`targets.md`](targets.md)
 | `README.md` | This overview and plan |
 | `targets.md` | Target roles and employers |
 | `leads.md` | Specific job openings found |
+| `dashboard/index.html` | Source of the interactive job-leads dashboard (claude.ai artifact, with a Refresh button that searches for new openings) |
 | `tracker.csv` | One row per application |
 | `cv/` | CV review notes and drafts |
