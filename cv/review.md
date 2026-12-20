@@ -7,7 +7,7 @@ Notes on the current CV (Enhancv, 2 pages, Dec 2026). Fix the quick ones first.
 1. **Remove the "Powered by www.enhancv.com" footer** on both pages. It is the free-plan watermark.
 2. **Name spelling: "Mohamad" (one M) is correct.** Rename the PDF to match (`Mohamad_Arke_CV.pdf`), since recruiters see the file name too.
 3. **Add a Languages section** (for example Arabic: native, English: fluent). It is missing, and Arabic is a real plus for Abu Dhabi government roles.
-4. **Add a line under the contact details** with nationality, visa status and availability, for example "Lebanese | UAE resident visa | Available immediately". UAE recruiters look for this first.
+4. **Add a line under the contact details** with nationality, visa status and availability, for example "Lebanese | UAE work visa | Available immediately". UAE recruiters look for this first.
 5. **Small typos:** "Lebanon' s" should be "Lebanon's", "Powerpoint" should be "PowerPoint", and "Stakeholder Liaison ," and "Website Management ," have stray spaces.
 
 ## Bigger changes
@@ -23,7 +23,7 @@ Notes on the current CV (Enhancv, 2 pages, Dec 2026). Fix the quick ones first.
 ## Questions for him
 
 - Which languages, and at what level?
-- He has a UAE visa: which type (residence, family, visit, job-seeker, golden) and when does it expire?
+- ~~Visa~~ Done: UAE work visa, renewed every year, not tied to a CV job. Still useful: the next renewal date
 - Why did the title change from Program Manager to Project Assistant?
 - Numbers for the Pink Tank programs (see item 8)
 - Which track interests him more?
