@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abu Dhabi job leads</title>
-<meta name="claude:search" content="A job-search dashboard for program, stakeholder, PR and sustainability roles in Abu Dhabi and remote UAE. A Refresh button asks Claude to search job sites for new openings and adds them to the list. Each lead is a card with fit, track, location, a link to the listing, and a status you set as you apply. Headline counts and a pipeline bar show progress, like a simple applicant tracker.">
+<meta name="claude:search" content="A job-search dashboard for program, stakeholder, PR and sustainability roles in Abu Dhabi and remote UAE. A Refresh button asks Claude to search job sites for new openings and adds them to the list. Each lead is a card with fit, track, location, a link to the listing, and a status you set as you apply. Headline counts and a pipeline bar show progress, like a simple applicant tracker. The list can be exported as a CSV file or copied into a spreadsheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -45,6 +45,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .filters label{display:flex;flex-direction:column;font-size:14px;color:var(--soft);gap:4px}
 .filters select,.filters input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
 #q{width:min(260px,100%)}
+.exp{display:flex;gap:8px;margin-left:auto}
+.exp button{border-width:1px;border-color:var(--line);background:var(--card);font-weight:500}
 #count{font-size:14px;color:var(--soft);margin:0 0 12px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
@@ -104,6 +106,7 @@ footer.band{font-size:14px;color:var(--soft);padding-top:0}
     <label>Where<select id="fWhere"><option value="">Abu Dhabi and remote</option><option value="ad">Abu Dhabi only</option><option value="remote">Remote only</option></select></label>
     <label>Status<select id="fStatus"><option value="">All active</option><option>To check</option><option>Open</option><option>Applied</option><option>Interview</option><option>Offer</option><option>Rejected</option><option>Closed</option><option value="hidden">Hidden</option></select></label>
     <label>Search<input id="q" type="search" placeholder="Role or employer"></label>
+    <div class="exp"><button id="csv" type="button">Export CSV</button><button id="copy" type="button">Copy table</button></div>
   </div>
   <p id="count"></p>
   <div id="list"></div>
@@ -186,7 +189,7 @@ async function save(id,patch){
   draw();
 }
 
-let lastOrder="";
+let lastOrder="",shownIds=[];
 function draw(){
   const all=[...leads.entries()];
   const active=all.filter(([,l])=>!l.hidden);
@@ -201,7 +204,8 @@ function draw(){
   shown.sort(([,a],[,b])=>{const na=a.addedAt===meta.lastRefresh,nb=b.addedAt===meta.lastRefresh;
     return (b.fit||1)-(a.fit||1)||(nb-na)||String(b.addedAt||"").localeCompare(String(a.addedAt||""))||String(a.role).localeCompare(String(b.role))});
   const list=$("list");
-  const order=shown.map(([id])=>id).join(",");
+  shownIds=shown.map(([id])=>id);
+  const order=shownIds.join(",");
   shown.forEach(([id,l])=>fill(cards.get(id)||makeCard(id),l));
   if(order!==lastOrder){
     const ae=document.activeElement;
@@ -229,18 +233,25 @@ function draw(){
   $("when").textContent=meta.lastRefresh?"Last refreshed "+new Date(meta.lastRefresh).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})+(meta.lastFound!=null?" · "+meta.lastFound+" new found":""):(loaded?"Not refreshed from this page yet":"Loading saved leads…");
 }
 
-function buildPrompt(){
+const SEARCHES=[
+  {track:"Program & stakeholder",titles:"program or programme coordinator, officer or executive; project coordinator or officer; PMO coordinator; events coordinator or executive; partnerships or stakeholder engagement coordinator; outreach or community engagement coordinator; operations coordinator; learning and development or training coordinator; talent acquisition or recruitment coordinator; university administrative or center coordinator",
+   where:"government and semi-government entities, universities (NYU Abu Dhabi, Khalifa University, MBZUAI, Abu Dhabi University, Zayed University), event and program-management firms, consultancies, accelerators (Hub71), ADNOC group, Mubadala, Aldar, Miral, DCT Abu Dhabi and the Abu Dhabi Events Bureau, Hedayah, international organizations"},
+  {track:"PR & content",titles:"communications specialist, officer or executive; PR executive or coordinator; corporate or internal communications; content specialist, writer or editor; marketing communications coordinator; digital or social media content coordinator; media relations",
+   where:"PR and communications agencies, government and semi-government entities, universities, chambers of commerce, ADNOC group, real estate and tourism companies, international organizations"},
+  {track:"Sustainability",titles:"sustainability coordinator, analyst, officer or specialist; ESG analyst or specialist; environmental officer or specialist; HSE or EHS officer; climate or environment programme officer; research assistant or analyst in environment or public health; disaster risk reduction or humanitarian programme officer",
+   where:"Environment Agency Abu Dhabi, Masdar, IRENA, ENEC, Abu Dhabi Ports, ADNOC group, sustainability consultancies (ERM, WSP, AECOM, Alpin), engineering firms, Emirates Red Crescent, UN agencies in Abu Dhabi"}];
+
+function buildPrompt(sr){
   const known=[...leads.values()].map(l=>l.role+" at "+l.employer).join("; ");
-  return `Today is ${today()}. Search the web for job openings that are advertised now (posted in roughly the last 30 days) and fit the candidate below. Look on job boards and employer career pages: LinkedIn, Bayt, GulfTalent, Naukrigulf, Indeed UAE, RemoteDXB, and career pages of Abu Dhabi government entities, universities, consultancies, and sustainability or international organizations.
+  return `Today is ${today()}. Search the web thoroughly for job openings that are advertised now (posted in roughly the last 45 days) in the "${sr.track}" track for the candidate below. Run several searches: try each of these job titles: ${sr.titles}. Look on LinkedIn Jobs, Bayt, GulfTalent, Naukrigulf, Indeed UAE, Jooble, JobLeads, RemoteDXB, and the career pages of employers such as ${sr.where}.
 
 Candidate: about 2 years of full-time experience (Oct 2024 to Oct 2026) at an events and research company delivering UAE government leadership and talent programs: program coordination, stakeholder and partner engagement (universities, government entities), speaker and vendor logistics, candidate referral pipelines, PR coordination and content management, client reporting. Before that, a 6-month climate adaptation and disaster risk reduction internship at an international humanitarian federation. MSc Environmental Sciences and BSc Environmental Health. Lives in Abu Dhabi, holds a UAE work visa, Lebanese national, available immediately.
 
-Match on the work and the experience level (roles asking roughly 1 to 4 years), not on job title. Tracks: "Program & stakeholder", "PR & content", "Sustainability".
-Only roles located in the Abu Dhabi emirate, or fully remote and open to UAE residents. Leave out roles restricted to UAE nationals, roles asking 5+ years, and internships.
+Match on the work and the experience level (roles asking roughly 0 to 4 years), not on job title. Only roles located in the Abu Dhabi emirate, or fully remote and open to UAE residents. Leave out roles restricted to UAE nationals, roles asking 5+ years, manager-and-above roles, and internships.
 Already in the list, so skip them: ${known||"none"}.
 
-Answer with JSON only: an array of up to 12 objects, best fit first, each with these keys:
-role, employer, location (e.g. "Abu Dhabi" or "Remote (UAE)"), mode (e.g. "Hybrid, full-time"), experience (what it asks for), track (one of the three tracks exactly), fit (3 strong, 2 good, 1 worth a look), why (one or two sentences on why it fits this candidate), url (the listing's https URL), source (site name), posted (date as YYYY-MM-DD, or "unknown").
+Answer with JSON only: an array of up to 20 objects, best fit first, each with these keys:
+role, employer, location (e.g. "Abu Dhabi" or "Remote (UAE)"), mode (e.g. "Hybrid, full-time"), experience (what it asks for), track ("${sr.track}"), fit (3 strong, 2 good, 1 worth a look), why (one or two sentences on why it fits this candidate, and any salary shown), url (the listing's own https URL, or the employer's careers page), source (site name), posted (date as YYYY-MM-DD, or "unknown").
 If you find nothing new, answer [].`;
 }
 
@@ -252,15 +263,20 @@ async function refresh(){
   let lim=null;try{lim=await sample.limits()}catch(e){}
   if(lim&&!lim.webSearch){say("Web search isn't available for this account, so Refresh can't look for new openings.");return}
   $("refresh").disabled=true;$("refresh").textContent="Searching…";$("cancel").hidden=false;
-  say("Claude is searching job sites. This usually takes one to three minutes.");
+  say("Claude is running 3 searches, one per track. This usually takes two to four minutes.");
   abort=new AbortController();
-  let found;
-  try{found=await sample.json(buildPrompt(),{webSearch:true,modelTier:"default",cache:false,signal:abort.signal})}
-  catch(e){
-    const c=e&&e.code;
-    say(c==="not_granted"?"Refresh needs your permission to ask Claude. Press Refresh again to allow it.":c==="rate_limited"?"Too many searches just now. Try again in a few minutes.":abort.signal.aborted?"Search cancelled.":"The search didn't finish ("+(c||"error")+"). Try again in a moment.");
+  let doneN=0;
+  const runs=SEARCHES.map(sr=>sample.json(buildPrompt(sr),{webSearch:true,modelTier:"default",cache:false,signal:abort.signal})
+    .then(v=>{doneN++;say(doneN+" of 3 searches finished…");return v}));
+  const res=await Promise.allSettled(runs);
+  if(abort.signal.aborted){say("Search cancelled.");done();return}
+  const ok=res.filter(r=>r.status==="fulfilled"&&Array.isArray(r.value));
+  if(!ok.length){
+    const c=res.find(r=>r.status==="rejected")?.reason?.code;
+    say(c==="not_granted"?"Refresh needs your permission to ask Claude. Press Refresh again to allow it.":c==="rate_limited"?"Too many searches just now. Try again in a few minutes.":"The searches didn't finish ("+(c||"error")+"). Try again in a moment.");
     done();return}
-  if(!Array.isArray(found)){say("The search came back in an unexpected form. Try again.");done();return}
+  const failed=3-ok.length;
+  const found=ok.flatMap(r=>r.value);
   const stamp=new Date().toISOString();
   const have=new Set([...leads.values()].map(keyOf));
   const fresh=[];
@@ -277,12 +293,28 @@ async function refresh(){
     for(let i=0;i<fresh.length;i++){const id="r"+Date.now().toString(36)+i;await db.doc("leads/"+id).set(fresh[i]);leads.set(id,fresh[i])}
     await db.doc("meta/state").set({lastRefresh:stamp,lastFound:fresh.length});
     meta={lastRefresh:stamp,lastFound:fresh.length};
-    say(fresh.length?fresh.length+" new lead"+(fresh.length>1?"s":"")+" added and marked New. Check each listing is still open.":"No new openings found this time. Try again in a few days.");
+    say((fresh.length?fresh.length+" new lead"+(fresh.length>1?"s":"")+" added and marked New. Check each listing is still open.":"No new openings found this time. Try again in a few days.")+(failed?" ("+failed+" of 3 searches didn't finish.)":""));
   }catch(e){say(e&&e.code==="quota_exceeded"?"The saved list is full. Hide or remove old leads first.":"Couldn't save the new leads ("+(e&&e.code||"error")+").")}
   done();draw();
 }
 function done(){$("refresh").disabled=false;$("refresh").textContent="Refresh leads";$("cancel").hidden=true;abort=null}
 $("refresh").addEventListener("click",refresh);
+
+// export: the leads currently shown, with their status
+const COLS=[["Fit",l=>FIT[l.fit]||""],["Role",l=>l.role],["Employer",l=>l.employer],["Track",l=>l.track],["Location",l=>l.location],["Type",l=>l.mode],["Experience asked",l=>l.experience],["Why it fits",l=>l.why],["Link",l=>l.url],["Source",l=>l.source],["Posted",l=>l.posted],["Status",l=>l.status],["Applied on",l=>l.applied],["Next step",l=>l.next],["Hidden",l=>l.hidden?"yes":""]];
+const rowsShown=()=>shownIds.map(id=>leads.get(id)).filter(Boolean);
+const csvCell=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+$("csv").addEventListener("click",async()=>{
+  const rows=rowsShown();if(!rows.length){say("Nothing to export with these filters.");return}
+  const csv="\ufeff"+[COLS.map(c=>c[0]),...rows.map(l=>COLS.map(c=>c[1](l)))].map(r=>r.map(csvCell).join(",")).join("\r\n");
+  const dl=await window.claude?.use?.("downloads");
+  if(!dl){say("Downloads aren't available in this view. Use Copy table and paste into Excel or Google Sheets.");return}
+  try{await dl.save({filename:"abu-dhabi-job-leads-"+today()+".csv",data:csv});say("Exported "+rows.length+" leads.")}
+  catch(e){say(e&&e.code==="declined"?"Export cancelled.":"Couldn't export ("+(e&&e.code||"error")+"). Use Copy table instead.")}});
+$("copy").addEventListener("click",async()=>{
+  const rows=rowsShown();if(!rows.length){say("Nothing to copy with these filters.");return}
+  const tsv=[COLS.map(c=>c[0]),...rows.map(l=>COLS.map(c=>String(c[1](l)??"").replace(/[\t\n]/g," ")))].map(r=>r.join("\t")).join("\n");
+  try{await navigator.clipboard.writeText(tsv);say("Copied "+rows.length+" leads. Paste into Excel or Google Sheets.")}catch(e){say("Couldn't copy in this browser.")}});
 $("cancel").addEventListener("click",()=>abort&&abort.abort());
 
 draw();
