@@ -42,7 +42,7 @@ See [`leads.md`](leads.md) for openings found so far, [`targets.md`](targets.md)
 
 ## Lead rules
 
-- **Only new postings.** Every lead found before 24 December 2026 counts as already handled: applied for, or wrong (filled, broken link, poor fit). A new list includes only jobs posted on or after 24 December 2026, and only when asked for.
+- **Never repeat a lead.** Every lead already reported counts as handled: applied for, or wrong (filled, broken link, poor fit). A new list leaves out anything that repeats one, whatever its posting date, and is only made when asked for.
 - **Live listings first.** GulfTalent, Indeed, Bayt and Naukrigulf block automated reading, so their listings can't be checked from a Claude session. The dashboard's "Search the job boards" panel opens their live searches on a phone instead.
 
 ## Folder layout

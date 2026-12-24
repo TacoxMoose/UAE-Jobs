@@ -185,7 +185,7 @@ footer.band{font-size:14px;color:var(--soft);padding-top:0}
 </div></main>
 
 <footer class="band"><div class="wrap">
-  <p>Refresh asks Claude to search job sites and employer pages for openings posted since 24 Dec 2026. Results come from the web: open each listing to confirm it is still live before applying. Roles for UAE nationals only are left out.</p>
+  <p>Refresh asks Claude to search job sites and employer pages for openings posted recently and skips anything already reported. Results come from the web: open each listing to confirm it is still live before applying. Roles for UAE nationals only are left out.</p>
 </div></footer>
 
 <template id="tpl"><article class="card">
@@ -217,9 +217,8 @@ const keyOf=l=>((l.employer||"")+"|"+(l.role||"")).toLowerCase().replace(/[^a-z0
 const isRemote=l=>/remote/i.test((l.location||"")+" "+(l.mode||""));
 const safeUrl=u=>typeof u==="string"&&/^https:\/\//i.test(u)?u:"";
 const say=t=>{$("msg").textContent=t};
-// Leads found before this date count as handled (applied or wrong): only newer postings are wanted.
-const CUTOFF="2026-12-24";
-const CUTOFF_TXT="24 Dec 2026";
+// Leads already in the list count as handled (applied for or wrong): a lead that repeats one is ignored.
+const daysAgo=d=>Math.floor((Date.now()-new Date(d+"T00:00:00").getTime())/864e5);
 // Job sites Claude can't open itself (bot checks or sign-in walls).
 const NO_READ=/(^|\.)(indeed\.com|gulftalent\.com|bayt\.com|naukrigulf\.com|linkedin\.com)$/i;
 const noRead=u=>{try{return NO_READ.test(new URL(u).hostname)}catch(e){return false}};
@@ -325,15 +324,15 @@ const SEARCHES=[
 
 function buildPrompt(sr){
   const known=[...leads.values()].map(l=>l.role+" at "+l.employer).join("; ");
-  return `Today is ${today()}. Search the web thoroughly for job openings posted on or after ${CUTOFF} in the "${sr.track}" track for the candidate below. Run several searches: try each of these job titles: ${sr.titles}. Look on LinkedIn Jobs, Bayt, GulfTalent, Naukrigulf, Indeed UAE, Jooble, JobLeads, RemoteDXB, and the career pages of employers such as ${sr.where}.
+  return `Today is ${today()}. Search the web thoroughly for job openings that are advertised now (posted in roughly the last 30 days) in the "${sr.track}" track for the candidate below. Run several searches: try each of these job titles: ${sr.titles}. Look on LinkedIn Jobs, Bayt, GulfTalent, Naukrigulf, Indeed UAE, Jooble, JobLeads, RemoteDXB, and the career pages of employers such as ${sr.where}.
 
 ${PROFILE}
 
-Match on the work and the experience level (roles asking roughly 0 to 4 years), not on job title. Only roles located in the Abu Dhabi emirate, or fully remote and open to UAE residents. Only include listings whose posting date you can see and that is on or after ${CUTOFF}; skip anything older or undated. Leave out roles restricted to UAE nationals, roles asking 5+ years, manager-and-above roles, and internships.
-Already in the list, so skip them: ${known||"none"}.
+Match on the work and the experience level (roles asking roughly 0 to 4 years), not on job title. Only roles located in the Abu Dhabi emirate, or fully remote and open to UAE residents. Leave out roles restricted to UAE nationals, roles asking 5+ years, manager-and-above roles, and internships.
+Already reported (applied for or ruled out), so never repeat them, even under a slightly different title: ${known||"none"}.
 
 Answer with JSON only: an array of up to 20 objects, best fit first, each with these keys:
-role, employer, location (e.g. "Abu Dhabi" or "Remote (UAE)"), mode (e.g. "Hybrid, full-time"), experience (what it asks for), track ("${sr.track}"), fit (3 strong, 2 good, 1 worth a look), why (one or two sentences on why it fits this candidate, and any salary shown), url (the listing's own https URL, or the employer's careers page), source (site name), posted (date as YYYY-MM-DD).
+role, employer, location (e.g. "Abu Dhabi" or "Remote (UAE)"), mode (e.g. "Hybrid, full-time"), experience (what it asks for), track ("${sr.track}"), fit (3 strong, 2 good, 1 worth a look), why (one or two sentences on why it fits this candidate, and any salary shown), url (the listing's own https URL, or the employer's careers page), source (site name), posted (date as YYYY-MM-DD, or "unknown").
 If you find nothing new, answer [].`;
 }
 
@@ -370,13 +369,12 @@ async function refresh(){
       fit:[1,2,3].includes(Number(r.fit))?Number(r.fit):1,why:String(r.why||"").slice(0,400),
       url:safeUrl(r.url),source:String(r.source||"").slice(0,40),posted:String(r.posted||"unknown").slice(0,20),
       status:"To check",applied:"",next:"",hidden:false,addedAt:stamp,origin:"refresh"};
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(l.posted)||l.posted<CUTOFF)continue;
     const k=keyOf(l);if(have.has(k))continue;have.add(k);fresh.push(l)}
   try{
     for(let i=0;i<fresh.length;i++){const id="r"+Date.now().toString(36)+i;await db.doc("leads/"+id).set(fresh[i]);leads.set(id,fresh[i])}
     await db.doc("meta/state").set({lastRefresh:stamp,lastFound:fresh.length});
     meta={lastRefresh:stamp,lastFound:fresh.length};
-    say((fresh.length?fresh.length+" new lead"+(fresh.length>1?"s":"")+" added and marked New. Check each listing is still open.":"No openings posted since "+CUTOFF_TXT+" found this time. Try again in a few days.")+(failed?" ("+failed+" of 3 searches didn't finish.)":""));
+    say((fresh.length?fresh.length+" new lead"+(fresh.length>1?"s":"")+" added and marked New. Check each listing is still open.":"No new openings found this time. Try again in a few days.")+(failed?" ("+failed+" of 3 searches didn't finish.)":""));
   }catch(e){say(e&&e.code==="quota_exceeded"?"The saved list is full. Hide or remove old leads first.":"Couldn't save the new leads ("+(e&&e.code||"error")+").")}
   done();draw();
 }
@@ -504,12 +502,12 @@ ${link?"Link the person gave: "+link+"\n":""}${text?"Listing text:\n<<<\n"+text.
       why:String(r.why||"").slice(0,400),url,source:src,posted,status:"To check",applied:"",next:"",hidden:false,origin:"pasted"};
     const w=[];
     if(r.closed)w.push("The listing says it is closed or expired.");
-    if(posted==="unknown")w.push("No posting date shown, so it may be older than "+CUTOFF_TXT+".");
-    else if(posted<CUTOFF)w.push("Posted "+posted+", before "+CUTOFF_TXT+". You marked those as already handled.");
+    if(posted==="unknown")w.push("No posting date shown. Check it's still open before applying.");
+    else if(daysAgo(posted)>30)w.push("Posted "+posted+", over a month ago. It may already be filled.");
     if(r.nationalsOnly)w.push("Limited to UAE nationals.");
     if(r.tooSenior)w.push("Asks for more experience or seniority than he has.");
     if(r.outsideArea)w.push("Not in Abu Dhabi and not remote.");
-    if([...leads.values()].some(l=>keyOf(l)===keyOf(pLead)))w.push("Already in your leads.");
+    if([...leads.values()].some(l=>keyOf(l)===keyOf(pLead)))w.push("Already reported earlier, so ignore it.");
     $("pvRole").textContent=(FIT[pLead.fit]||FIT[1])+" · "+pLead.role;
     $("pvEmp").textContent=pLead.employer;
     $("pvMeta").textContent=[pLead.location,pLead.mode,pLead.experience?"Asks: "+pLead.experience:"",posted!=="unknown"?"Posted "+posted:"",pLead.track].filter(Boolean).join(" · ");
