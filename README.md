@@ -18,6 +18,7 @@ From his CV (Dec 2026). Items marked _TBD_ are not on the CV yet.
 | Current status | Last role ended Oct 2026, so available now |
 | Languages | _TBD_ (not on the CV; add them) |
 | Visa status for UAE | UAE work visa, renewed every year. Not tied to any job on the CV. Next renewal date _TBD_ |
+| Driving | Holds a UAE driving licence. Own car: _TBD_ |
 | Salary expectation (AED / month) | _TBD_ |
 
 See [`leads.md`](leads.md) for openings found so far, [`targets.md`](targets.md) for the roles and employers to aim at, and [`cv/review.md`](cv/review.md) for changes to make to the CV.
