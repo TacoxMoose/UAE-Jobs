@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abu Dhabi job leads</title>
-<meta name="claude:search" content="A job-search dashboard for program, stakeholder, PR and sustainability roles in Abu Dhabi and remote UAE. A Refresh button asks Claude to search job sites for new openings and adds them to the list. Each lead is a card with fit, track, location, a link to the listing, and a status you set as you apply. Headline counts and a pipeline bar show progress, like a simple applicant tracker. The list can be exported as a phone-sized PDF, as a CSV file, or copied into a spreadsheet.">
+<meta name="claude:search" content="A job-search dashboard for program, stakeholder, PR and sustainability roles in Abu Dhabi and remote UAE. A Refresh button asks Claude to search job sites for new openings and adds them to the list. Each lead is a card with fit, track, location, a link to the listing, and a status you set as you apply. Headline counts and a pipeline bar show progress, like a simple applicant tracker. A Search the job boards panel opens live searches on Indeed, LinkedIn, GulfTalent, Bayt and Naukrigulf for a chosen role, place and posting age. The list can be exported as a phone-sized PDF, as a CSV file, or copied into a spreadsheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -43,6 +43,20 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .prow em{font-style:normal;text-align:right;font-weight:700}
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:20px}
 .filters label{display:flex;flex-direction:column;font-size:14px;color:var(--soft);gap:4px}
+.boards{border-bottom:1px solid var(--line)}
+.boards h2{font-size:clamp(22px,3vw,30px);margin:0 0 6px;font-weight:800}
+.boards .lead{margin:0 0 16px;color:var(--soft);max-width:70ch}
+.bform{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
+.bform label{display:flex;flex-direction:column;font-size:14px;color:var(--soft);gap:4px}
+.bform select,.bform input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
+.bform input{width:min(100%,22em)}
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.sites li{display:flex}.sites a{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none}
+.sites a b{font-size:17px}.sites a span{font-size:13px;color:var(--soft)}
+.sites a:hover{border-color:var(--em)}
+.tips{margin:14px 0 0;font-size:14px;color:var(--soft)}
+.tips summary{cursor:pointer;color:var(--emInk);font-weight:600;min-height:32px}
+.tips ul{margin:8px 0 0;padding-left:20px}
 .filters select,.filters input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
 #q{width:min(260px,100%)}
 .exp{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
@@ -99,6 +113,24 @@ footer.band{font-size:14px;color:var(--soft);padding-top:0}
     <div class="fig"><b id="fStrong">–</b><span>strong fits to check</span></div>
   </div>
   <div class="pipe" id="pipe"></div>
+</div></section>
+
+<section class="band boards" aria-labelledby="bh"><div class="wrap">
+  <h2 id="bh">Search the job boards</h2>
+  <p class="lead">Pick a role, then tap a site to open its live listings. These are the sites' own pages, so what you see there is current.</p>
+  <div class="bform">
+    <label>Role<input id="bq" list="bqList" type="search" autocomplete="off"></label>
+    <datalist id="bqList"></datalist>
+    <label>Where<select id="bWhere"><option value="ad">Abu Dhabi</option><option value="remote">Remote, anywhere in the UAE</option></select></label>
+    <label>Posted within<select id="bAge"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label>
+  </div>
+  <ul class="sites" id="sites"></ul>
+  <details class="tips"><summary>Get new jobs by email</summary><ul>
+    <li><b>Indeed:</b> open a search, then switch on "Get new jobs for this search by email".</li>
+    <li><b>LinkedIn:</b> open a search, then switch on "Set alert" above the results.</li>
+    <li><b>GulfTalent, Bayt and Naukrigulf:</b> sign in, open a search, then choose "Create job alert" or "Save search".</li>
+    <li>One alert per role keeps the emails short. "Posted within" and experience filters only apply on Indeed and LinkedIn; on the other sites, sort by date.</li>
+  </ul></details>
 </div></section>
 
 <main class="band"><div class="wrap">
@@ -388,6 +420,38 @@ draw();
   db.doc("meta/state").onSnapshot(s=>{meta=s.exists?{...s.data()}:{};draw()},()=>{});
 })();
 addEventListener("claude:export",e=>e.detail.setRows("#list",[...leads.values()].map(l=>({Fit:FIT[l.fit]||"",Role:l.role,Employer:l.employer,Track:l.track,Location:l.location,Type:l.mode,"Experience asked":l.experience,"Why it fits":l.why,Link:l.url,Status:l.status,"Applied on":l.applied,"Next step":l.next,Hidden:l.hidden?"yes":""}))));
+}
+</script>
+<script>
+{
+const ROLES=["program coordinator","project coordinator","events coordinator","partnerships coordinator","stakeholder engagement","programme officer","project assistant","communications specialist","communications officer","public relations specialist","content specialist","sustainability specialist","sustainability coordinator","environmental officer","esg specialist","hse officer"];
+const $=id=>document.getElementById(id);
+$("bqList").replaceChildren(...ROLES.map(r=>Object.assign(document.createElement("option"),{value:r})));
+const K="jl-boards";
+try{const s=JSON.parse(localStorage.getItem(K)||"{}");$("bq").value=s.q||ROLES[0];if(s.w)$("bWhere").value=s.w;if(s.a)$("bAge").value=s.a}catch(e){$("bq").value=ROLES[0]}
+const slug=t=>t.toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const enc=encodeURIComponent;
+function sites(q,remote,days){
+  const s=slug(q),age=Math.max(1,+days||7);
+  return [
+    ["Indeed","Newest first, "+age+(age>1?" days":" day"),"https://ae.indeed.com/jobs?q="+enc(remote?q+" remote":q)+"&l="+enc(remote?"United Arab Emirates":"Abu Dhabi")+"&fromage="+age+"&sort=date"],
+    ["LinkedIn","Entry and associate level, newest first","https://www.linkedin.com/jobs/search/?keywords="+enc(q)+"&location="+enc(remote?"United Arab Emirates":"Abu Dhabi, United Arab Emirates")+"&f_TPR=r"+(age*86400)+"&f_E=2%2C3&sortBy=DD"+(remote?"&f_WT=2":"")],
+    ["GulfTalent",remote?"UAE-wide: look for remote in the listing":"By job title, Abu Dhabi","https://www.gulftalent.com/uae/jobs/"+(remote?"":"abu-dhabi/")+"title/"+s],
+    ["Bayt",remote?"UAE-wide: filter to remote on the site":"Abu Dhabi, sort by date on the site","https://www.bayt.com/en/uae/jobs/"+s+(remote?"-jobs/":"-jobs-in-abu-dhabi/")],
+    ["Naukrigulf",remote?"UAE-wide: filter to remote on the site":"Abu Dhabi, sort by date on the site","https://www.naukrigulf.com/"+s+(remote?"-jobs-in-uae":"-jobs-in-abu-dhabi")]
+  ];
+}
+function paint(){
+  const q=$("bq").value.trim()||ROLES[0],remote=$("bWhere").value==="remote";
+  try{localStorage.setItem(K,JSON.stringify({q:$("bq").value,w:$("bWhere").value,a:$("bAge").value}))}catch(e){}
+  $("sites").replaceChildren(...sites(q,remote,$("bAge").value).map(([n,note,u])=>{
+    const li=document.createElement("li"),a=document.createElement("a"),b=document.createElement("b"),sp=document.createElement("span");
+    a.href=u;a.target="_blank";a.rel="noopener";b.textContent=n+" \u2197";sp.textContent=note;
+    a.setAttribute("aria-label","Open "+n+" search for "+q+(remote?", remote":", Abu Dhabi")+" (new tab)");
+    a.append(b,sp);li.append(a);return li}));
+}
+["bq","bWhere","bAge"].forEach(i=>$(i).addEventListener("input",paint));
+paint();
 }
 </script>
 </body>
